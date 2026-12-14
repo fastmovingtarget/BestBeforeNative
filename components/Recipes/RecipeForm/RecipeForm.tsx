@@ -1,3 +1,4 @@
+//2026-12-14 : Handling for hardware back presses
 //2026-10-23 : Adding more validation
 //2026-07-21 : Adding aria labels for the buttons and icons
 //2026-07-21 : Switch to Recipe_Rating, Using stars instead of numeric input
@@ -22,6 +23,7 @@ import Recipe_Ingredient from '@/Types/Recipe_Ingredient';
 import {RowContainer, ButtonView, LabelText, FormTextInput, ScrollableContainer, FadeComponent, PressableComponent} from '@/ui/BestBeforeUI';
 import { MountState } from '@/ui/Types/MountState';
 import { CancelIcon, DeleteIcon, StarFilledIcon, StarOutlineIcon, SubmitRecipeIcon } from '@/ui/ReactIcon';
+import { useBackHandler } from '@react-native-community/hooks';
 
 const emptyRecipe = {
     Recipe_Name: "",
@@ -71,6 +73,14 @@ export default function RecipeForm({inputRecipe = emptyRecipe, exitForm} : {inpu
         setCurrentRecipe(inputRecipe);
         setMountState(MountState.Unmount);
     }
+    
+    useBackHandler(() => {
+        if (mountState === MountState.Mount) {
+            onCancel();
+            return true;
+        }
+        return false;
+    });
 
     /**
      * Adds a new blank ingredient to the current recipe's ingredients list. Updates the current recipe state with the new list of ingredients.

@@ -1,3 +1,4 @@
+//2026-12-14 : Handling for hardware back presses
 //2026-11-12 : added validation for shopping list fields
 //2026-07-20 : Adding aria-labels to iconised components
 //2026-07-16 : Added function descriptions
@@ -16,6 +17,7 @@ import { useState } from 'react';
 import { useShoppingList } from '@/Contexts/ShoppingList/ShoppingListDataProvider';
 import {RowContainer, ButtonView, FormTextInput, FadeComponent} from '@/ui/BestBeforeUI';
 import { CancelIcon, SubmitShoppingListIcon } from '@/ui/ReactIcon';
+import { useBackHandler } from '@react-native-community/hooks';
 
 const blankItem : Shopping_List_Item = {
     Shopping_Item_Name: "",
@@ -77,6 +79,14 @@ export default function ShoppingListForm({item = blankItem, isFormVisible, onCan
             onCancel();
         }
     }
+    
+    useBackHandler(() => {
+        if (isFormVisible) {
+            cancelHandler();
+            return true;
+        }
+        return false;
+    });
 
     return (
         <FadeComponent aria-label="formContainer" style={isFormVisible ? styles.formVisible : styles.formInvisible} >

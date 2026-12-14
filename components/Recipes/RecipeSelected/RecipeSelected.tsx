@@ -1,3 +1,4 @@
+//2026-12-14 : Handling for hardware back presses
 //2026-07-21 : Adding aria labels for the buttons and icons
 //2026-07-21 : Visualise rating with stars
 //2026-07-21 : Recipe_Difficulty changed to Recipe_Rating
@@ -20,6 +21,7 @@
 import React from "react";
 import Recipe from "@/Types/Recipe";
 import { ScrollableContainer, LabelText, FadeComponent, RowContainer, ButtonView } from "@/ui/BestBeforeUI";
+import { useBackHandler } from '@react-native-community/hooks';
 import { MountState } from "@/ui/Types/MountState";
 import { BackIcon, DeleteIcon, EditRecipeIcon, StarFilledIcon, StarOutlineIcon } from "@/ui/ReactIcon";
 
@@ -61,6 +63,15 @@ export default function RecipeSelected({recipe, setSelectedRecipe, setIsEditing,
             setSelectedRecipe(null);
         }
     }
+
+    useBackHandler(() => {
+        if (mountState === MountState.Mount) {
+            setEndSelectMethod("Back");
+            setMountState(MountState.Unmount);
+            return true;
+        }
+        return false;
+    });
 
 
     return (
