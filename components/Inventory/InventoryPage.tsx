@@ -1,3 +1,4 @@
+//2026-12-14 : Handling for hardware back presses
 //2026-09-21 : Pruned imports, added ariaLabel to PageView
 //2026-08-11 : Added LoadingBar
 //2026-07-16 : Added function description
@@ -17,6 +18,7 @@ import { PageView } from "@/ui/BestBeforeUI";
 import LoadingBar from "@/ui/LoadingBar";
 import { useInventory } from "@/Contexts/Inventory/InventoryDataProvider";
 import { UpdateState, SyncState } from "@/Types/DataLoadingState";
+import { useBackHandler } from '@react-native-community/hooks';
 
 /**
  * InventoryPage component
@@ -24,6 +26,14 @@ import { UpdateState, SyncState } from "@/Types/DataLoadingState";
  */
 export default function InventoryPage() {
     const [isFormVisible, setIsFormVisible] = useState(false);
+    
+    // Handle back button press: at the page level when nothing is active, back button should do nothing
+    useBackHandler(() => {
+        if (!isFormVisible) {
+            return true;
+        }
+        return false;
+    });
 
     const {inventoryDataState} = useInventory();
 

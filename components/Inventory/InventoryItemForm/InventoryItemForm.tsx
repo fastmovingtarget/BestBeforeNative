@@ -1,3 +1,4 @@
+//2026-12-14 : Handling for hardware back presses
 //2026-10-09 : More validation added for quantity and name inputs
 //2026-10-09 : Date picker is dismissed properly on cancel
 //2026-07-20 : Using aria-label to indicate role
@@ -19,6 +20,7 @@ import InventoryItemFormDatePicker from './InventoryItemFormDatePicker';
 import { useInventory } from "@/Contexts/Inventory/InventoryDataProvider";
 import { MountState } from '@/ui/Types/MountState';
 import { CancelIcon, SubmitInventoryIcon } from '@/ui/ReactIcon';
+import { useBackHandler } from '@react-native-community/hooks';
 
 /**
  * InventoryItemForm component
@@ -70,7 +72,14 @@ export default function InventoryItemForm({inventoryItem, onCancel, isFormVisibl
         
         setMountState(MountState.Unmount);
     }
-
+    
+    useBackHandler(() => {
+        if (mountState === MountState.Mount) {
+            cancelHandler();
+            return true;
+        }
+        return false;
+    });
 
     /**
      * Form validation functions:

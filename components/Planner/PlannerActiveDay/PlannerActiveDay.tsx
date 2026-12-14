@@ -1,3 +1,4 @@
+//2026-12-14 : Handling for hardware back presses
 //2026-08-11 : Removed import
 //2026-08-11 : Use plan id rather than plan object
 //2026-07-01 : Making top page component size consistent
@@ -23,6 +24,7 @@ import PlannerActiveDayRecipes from "./PlannerActiveDayRecipes/PlannerActiveDayR
 import PlannerIngredients from "./PlannerIngredients/PlannerIngredients";
 import { FadeComponent, LabelText, PressableComponent, RowContainer } from '@/ui/BestBeforeUI';
 import { BackIcon } from "@/ui/ReactIcon";
+import { useBackHandler } from '@react-native-community/hooks';
 
 /**
  * React Component for displaying the active day view of the Recipe Planner
@@ -35,6 +37,17 @@ import { BackIcon } from "@/ui/ReactIcon";
 
 export default function PlannerActiveDay({selectedDate, setSelectedDate}: {selectedDate: Date | null, setSelectedDate: (date: Date | null) => void}) {
     const [selectedPlanID, setSelectedPlanID] = useState<number | null>(null);
+    useBackHandler(() => {
+        if (selectedPlanID === null) {
+            setSelectedDate(null);
+            return true;
+        }
+        if(selectedPlanID !== null) {
+            setSelectedPlanID(null);
+            return true;
+        }
+        return false;
+    });
         
     return (
         <>
