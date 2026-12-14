@@ -1,3 +1,4 @@
+//2026-12-14 : Adding refresh inventory flag
 //2026-10-19 : Use resync flag after alteration if sync is in progress
 //2026-10-09 : Fixed Sync flow on search entry
 //2026-08-11 : data state hook made available to facilitate refresh
@@ -54,6 +55,7 @@ const InventoryDataContext = createContext({
     setInventorySearchOptions: (options: InventorySearchOptions) => {},
     inventoryDataState: SyncState.Loading as SyncState | UpdateState,
     setInventoryDataState: (state: SyncState | UpdateState) => {},
+    flagRefresh: () => {}
 });
 
 export const InventoryDataProvider = ({children}:{children:React.ReactNode}) => {
@@ -201,6 +203,10 @@ export const InventoryDataProvider = ({children}:{children:React.ReactNode}) => 
         return UpdateState.Successful;
     }
 
+    const flagRefresh = () => {
+        checkStartSync(UpdateState.Successful);
+    }
+
     return (
         <InventoryDataContext.Provider
             value={{ 
@@ -212,7 +218,8 @@ export const InventoryDataProvider = ({children}:{children:React.ReactNode}) => 
                 inventorySearchOptions, 
                 setInventorySearchOptions, 
                 inventoryDataState,
-                setInventoryDataState
+                setInventoryDataState,
+                flagRefresh
             }}>
             {children}
         </InventoryDataContext.Provider>
