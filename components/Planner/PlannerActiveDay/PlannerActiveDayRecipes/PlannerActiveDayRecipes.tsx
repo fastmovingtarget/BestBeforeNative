@@ -1,28 +1,20 @@
+//2026-12-14 : Adding refresh inventory flag
 //2026-08-11 : feed plan id rather than plan object
 //2026-07-20 : Adding aria-labels to iconised buttons
 //2026-06-30 : Icon for delete plan
-
 //2026-06-18 : Added recipe search functionality
-
 //2026-06-12 : Added ResizeComponent wrapper for height changes
-
 //2026-06-01 : Using FadeComponent and RowContainer
-
 //2025-11-21 : Moving common UI elements into their own folder
-
 //2025-11-19 : Renamed RecipePlan/nner to just Planner, Recipe_Plan to just Plan
-
 //2025-11-17 : Added recipe search, toggle button
-
 //2025-10-31 : SetSelectedRecipe now links correctly
-
 //2025-10-29 : Added dummy setSelectedRecipe
-
 //2025-10-28 : Now uses devolved contexts
-
 //2025-10-14 : Initial Implementation of Recipe Plan Page
 
 import React, {useState} from 'react';
+import { useInventory } from '@/Contexts/Inventory/InventoryDataProvider';
 import { Keyboard } from 'react-native';
 import ScrollableComponent from '@/ui/ScrollableComponent';
 
@@ -47,6 +39,7 @@ export default function PlanActiveDayRecipes({date, setSelectedPlanID}: {date: D
 
     const { plans, addPlan, deletePlan } = usePlans();
     const { recipes } = useRecipes();
+    const { flagRefresh } = useInventory();
     const [recipesVisible, setRecipesVisible] = useState<boolean>(false);
     const [containerHeight, setContainerHeight] = useState<number>(0);
     const [recipesSearch, setRecipesSearch] = useState<string>('');
@@ -59,6 +52,11 @@ export default function PlanActiveDayRecipes({date, setSelectedPlanID}: {date: D
                planDate.getMonth() === date.getMonth() &&
                planDate.getDate() === date.getDate();
     })
+
+    const onDelete = (planID: number) => {
+        deletePlan(planID);
+        flagRefresh();
+    };
 
     //Behaviour, TODO: Define what happens when a recipe plan with inventory or shopping item attached is deleted
     //Suggestion: Have a dialogue popup warning the user that deleting this plan will also delete associated items, or have them choose to keep them
@@ -91,7 +89,7 @@ export default function PlanActiveDayRecipes({date, setSelectedPlanID}: {date: D
                                                 <ButtonView 
                                                     onPress={() => {
                                                         if(plan.Plan_ID !== undefined) 
-                                                            deletePlan(plan.Plan_ID)
+                                                            onDelete(plan.Plan_ID)
                                                     }}
                                                     style={{ width: "30%"}}
                                                     aria-label={`delete-recipe-plan-${plan.Plan_ID}-button`} >
@@ -147,7 +145,7 @@ export default function PlanActiveDayRecipes({date, setSelectedPlanID}: {date: D
                 style={{alignSelf: 'center', margin: 5, height: 45, width: "100%"}}
             >
                 <LabelText >
-                    {recipesVisible ? "That's Enough" : "Plan a Recipe"}
+                    {recipesVisible ? "Done" : "Plan a Recipe"}
                 </LabelText>
             </ButtonView>
             
